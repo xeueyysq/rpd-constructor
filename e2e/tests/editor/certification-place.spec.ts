@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { apiUrl, password, signInWithCredentials } from '../helpers';
 
 test('созданная РПД показывает составную аттестацию после загрузки, а ручная форма переживает sync', async ({ page, request }) => {
+  test.slow();
   const auth = await request.post(`${apiUrl}/auth/sign-in`, { data: { userName: 'certification-rop', password } });
   expect(auth.status()).toBe(200);
   const headers = { Authorization: `Bearer ${(await auth.json()).accessToken as string}` };

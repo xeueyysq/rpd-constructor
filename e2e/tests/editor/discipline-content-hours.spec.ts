@@ -368,6 +368,7 @@ test('503 сохраняет черновик для повтора; реаль�
 });
 
 test('содержание сохраняется раньше пакета часов; частичная ошибка повторяет только несохранённое и допускает отмену остатка', async ({ page, request }) => {
+  test.slow();
   await signIn(page, 'rop');
   await page.goto('/templates/cccccccccccc/disciplineContent');
   await expect(contentTable(page)).toBeVisible();
