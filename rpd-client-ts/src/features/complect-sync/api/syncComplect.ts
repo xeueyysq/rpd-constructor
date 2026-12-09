@@ -8,7 +8,7 @@ import type { TemplateFieldChange } from "@shared/types/templateFieldChange";
 
 export const fetchSyncPreview = async (complectId: string) => {
   const { data } = await axiosBase.post<SyncPreviewResponse>(
-    "complects/sync/preview",
+    "internal/complects/sync/preview",
     { complectId }
   );
   return data;
@@ -23,7 +23,7 @@ export const applySyncChanges = async (payload: {
     complectId: number;
     syncLogId: number | null;
     teacherImport?: TeacherImportResult;
-  }>("complects/sync/apply", payload);
+  }>("internal/complects/sync/apply", payload);
   return data;
 };
 

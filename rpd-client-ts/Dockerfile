@@ -19,6 +19,10 @@ FROM nginx:alpine
 
 COPY --from=0 /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx-trusted-proxy.conf.template /etc/nginx/templates/00-trusted-proxy.conf.template
+
+# Без настройки адреса прокси закрытые операции остаются недоступны через Docker.
+ENV RPD_HOST_PROXY_CIDR=127.0.0.1/32
 
 EXPOSE 80
 

@@ -3,8 +3,10 @@ import { readFileSync } from "node:fs";
 import type { NextFunction, Request, Response } from "express";
 
 import { pool } from "./config/db.ts";
+import { networkAccess } from "./config/internalAccess.ts";
 import routes from "./app/routes/routes.ts";
 const app = express();
+app.set("trust proxy", networkAccess.trustedProxies);
 import cors from "cors";
 
 import cookieParser from "cookie-parser";
@@ -64,7 +66,11 @@ app.use(
 );
 
 app.use("/api", feedbackRouter);
-app.post("/api/complects/sync/apply", express.json({ limit: "1mb" }));
+app.post(
+  ["/api/internal/complects/sync/apply", "/api/complects/sync/apply"],
+  networkAccess.requireInternalAccess,
+  express.json({ limit: "1mb" })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

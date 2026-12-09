@@ -9,7 +9,10 @@ import {
   DialogTitle,
   Divider,
   Typography,
+  Tooltip,
 } from "@mui/material";
+import { isAxiosError } from "axios";
+import { internalAccessHint, useInternalAccess } from "@entities/auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { showErrorMessage, showSuccessMessage } from "@shared/lib";
@@ -109,6 +112,7 @@ export function UpdateComplectDialog({
   onClose,
   onApplied,
 }: UpdateComplectDialogProps) {
+  const internalAccess = useInternalAccess();
   const queryClient = useQueryClient();
   const previewMutation = useSyncPreviewMutation();
   const applyMutation = useSyncApplyMutation();
@@ -169,7 +173,8 @@ export function UpdateComplectDialog({
 
   const handleLoadFrom1c = async () => {
     const current = openingRef.current;
-    if (!current || current.complectUuid !== complectUuid) return;
+    if (!internalAccess || !current || current.complectUuid !== complectUuid)
+      return;
     setLoadingOpening(current);
     try {
       const data = await previewMutation.mutateAsync(current.complectUuid);
@@ -181,7 +186,11 @@ export function UpdateComplectDialog({
     } catch (error) {
       if (openingRef.current !== current) return;
       console.error(error);
-      showErrorMessage("Не удалось загрузить данные из 1С");
+      showErrorMessage(
+        isAxiosError(error) && error.response?.status === 403
+          ? error.response.data?.error || internalAccessHint
+          : "Не удалось загрузить данные из 1С"
+      );
     } finally {
       if (openingRef.current === current) setLoadingOpening(null);
     }
@@ -193,6 +202,7 @@ export function UpdateComplectDialog({
     [preview, rowSelection, fieldSelection]
   );
   const canApply =
+    internalAccess &&
     !importResult &&
     (selections.length > 0 || Boolean(preview?.teacherImportManifest));
 
@@ -247,7 +257,11 @@ export function UpdateComplectDialog({
     } catch (error) {
       if (openingRef.current !== current) return;
       console.error(error);
-      showErrorMessage("Не удалось применить изменения");
+      showErrorMessage(
+        isAxiosError(error) && error.response?.status === 403
+          ? error.response.data?.error || internalAccessHint
+          : "Не удалось применить изменения"
+      );
     } finally {
       if (openingRef.current === current) setLoadingOpening(null);
     }
@@ -263,13 +277,22 @@ export function UpdateComplectDialog({
           Загрузите актуальный учебный план из 1С и выберите изменения для
           применения
         </Typography>
-        <Button
-          variant="contained"
-          onClick={handleLoadFrom1c}
-          disabled={!complectUuid || isLoading}
-        >
-          Загрузить из 1С
-        </Button>
+        <Tooltip title={internalAccess ? "" : internalAccessHint}>
+          <span>
+            <Button
+              variant="contained"
+              onClick={handleLoadFrom1c}
+              disabled={!internalAccess || !complectUuid || isLoading}
+            >
+              Загрузить из 1С
+            </Button>
+          </span>
+        </Tooltip>
+        {!internalAccess && (
+          <Alert severity="info" sx={{ mt: 2 }}>
+            {internalAccessHint}
+          </Alert>
+        )}
 
         {isLoading && !preview ? (
           <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
@@ -327,7 +350,7 @@ export function UpdateComplectDialog({
         </Button>
       </DialogActions>
       <ConfirmActionDialog
-        open={openApplyConfirm}
+        open={openApplyConfirm && internalAccess}
         title="Подтвердите обновление"
         description={`Выбранные изменения (${selections.length}) будут применены к комплекту; отсутствующие преподаватели нагрузки появятся в пользователях. Продолжить?`}
         confirmText="Применить"

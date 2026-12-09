@@ -33,7 +33,7 @@ test('sync: поздний preview A не попадает в B, поздний 
 
   // Недоступный внешний producer 1С даёт фиксированный план. UI-обработчики,
   // sync/apply, авторизация и сохранение в PostgreSQL остаются настоящими.
-  await page.route(`${apiUrl}/api/complects/sync/preview`, async (route) => {
+  await page.route(`${apiUrl}/api/internal/complects/sync/preview`, async (route) => {
     const id = route.request().postDataJSON().complectId as string;
     const target = id === a.uuid ? a : b;
     expect([a.uuid, b.uuid]).toContain(id);
@@ -51,7 +51,7 @@ test('sync: поздний preview A не попадает в B, поздний 
       },
     } });
   });
-  await page.route(`${apiUrl}/api/complects/sync/apply`, async (route) => {
+  await page.route(`${apiUrl}/api/internal/complects/sync/apply`, async (route) => {
     // Задерживаем только доставку настоящего ответа уже завершённой транзакции.
     const response = await route.fetch();
     applyStatus = response.status();
@@ -72,7 +72,7 @@ test('sync: поздний preview A не попадает в B, поздний 
 
     await rowA.getByRole('checkbox').check();
     await update.click();
-    const latePreview = page.waitForResponse((response) => response.url() === `${apiUrl}/api/complects/sync/preview`
+    const latePreview = page.waitForResponse((response) => response.url() === `${apiUrl}/api/internal/complects/sync/preview`
       && response.request().postDataJSON().complectId === a.uuid);
     await load.click();
     await previewStarted.promise;
@@ -99,7 +99,7 @@ test('sync: поздний preview A не попадает в B, поздний 
     await selectedB.check();
     await dialog.screenshot({ path: testInfo.outputPath('sync-preview-bound-to-b.png') });
 
-    const applyRequest = page.waitForRequest(`${apiUrl}/api/complects/sync/apply`);
+    const applyRequest = page.waitForRequest(`${apiUrl}/api/internal/complects/sync/apply`);
     await apply.click();
     await page.getByRole('dialog', { name: 'Подтвердите обновление', exact: true })
       .getByRole('button', { name: 'Применить', exact: true }).click();
@@ -123,7 +123,7 @@ test('sync: поздний preview A не попадает в B, поздний 
     await expect(load).toBeEnabled();
     await load.click();
     await expect(dialog.getByText(nextIncomingB.discipline, { exact: true })).toBeVisible();
-    const lateApply = page.waitForResponse(`${apiUrl}/api/complects/sync/apply`);
+    const lateApply = page.waitForResponse(`${apiUrl}/api/internal/complects/sync/apply`);
     const refreshed = page.waitForResponse(`${apiUrl}/api/get-rpd-complects`);
     releaseApply.release();
     expect((await lateApply).status()).toBe(200);

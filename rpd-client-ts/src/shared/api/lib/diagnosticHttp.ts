@@ -38,6 +38,7 @@ function operationFor(
   method: string
 ): string | undefined {
   if (!path || isDiagnosticPath(path)) return undefined;
+  path = path.replace(/^\/api\/internal\//, "/api/");
   if (method === "post") {
     if (/^\/api\/templates\/\d+\/import-word\/(?:preview|apply)$/.test(path))
       return "template.import";

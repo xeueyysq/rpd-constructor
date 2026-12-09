@@ -18,6 +18,9 @@ import TemplateImportController from "../controllers/templateImportController.ts
 import RpdProfileTemplates from "../models/rpd_profile_templates.ts";
 import { documentContentDisposition } from "../utils/documentFilename.ts";
 import WordImportController from "../controllers/wordImportController.ts";
+import { networkAccess } from "../../config/internalAccess.ts";
+
+router.get("/capabilities", TokenService.checkAccess, networkAccess.capabilities);
 
 const template = (selector: (req: express.Request) => unknown, mode: "read" | "edit" | "manage") => templateAuthorization(pool, selector, mode);
 const complect = (selector: (req: express.Request) => unknown) => complectAuthorization(pool, selector);
@@ -173,9 +176,10 @@ router.post(
   rpdComplectsController.findRpdComplect.bind(rpdComplectsController)
 );
 router.post(
-  "/create_rpd_complect",
+  ["/internal/create_rpd_complect", "/create_rpd_complect"],
   TokenService.checkAccess,
   requireRole(USER_ROLES.ROP, USER_ROLES.ADMIN),
+  networkAccess.requireInternalAccess,
   rpdComplectsController.createRpdComplect.bind(rpdComplectsController)
 );
 router.get(
@@ -197,16 +201,18 @@ router.post(
   rpdComplectsController.deleteRbdComplect.bind(rpdComplectsController)
 );
 router.post(
-  "/complects/sync/preview",
+  ["/internal/complects/sync/preview", "/complects/sync/preview"],
   TokenService.checkAccess,
   requireRole(USER_ROLES.ROP, USER_ROLES.ADMIN),
+  networkAccess.requireInternalAccess,
   complect((req) => req.body.complectId),
   complectSyncController.preview.bind(complectSyncController)
 );
 router.post(
-  "/complects/sync/apply",
+  ["/internal/complects/sync/apply", "/complects/sync/apply"],
   TokenService.checkAccess,
   requireRole(USER_ROLES.ROP, USER_ROLES.ADMIN),
+  networkAccess.requireInternalAccess,
   complect((req) => req.body.complectId),
   complectSyncController.apply.bind(complectSyncController)
 );
