@@ -16,6 +16,7 @@ const secret = "packet2-local-test-secret";
 function request(app: express.Express, method: string, url: string, actor?: typeof rop, body?: unknown): Promise<{ status: number; body: Record<string, unknown> | unknown[] }> {
   return new Promise((resolve, reject) => {
     const req = new IncomingMessage(new Socket());
+    Object.defineProperty(req.socket, "remoteAddress", { value: "10.200.1.1" });
     req.method = method;
     req.url = url;
     if (actor) req.headers.authorization = `Bearer ${jwt.sign(actor, secret)}`;

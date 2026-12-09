@@ -1,5 +1,6 @@
 import { TemplateConstructorType } from "@entities/template";
-import { Alert, Box, Button, Typography } from "@mui/material";
+import { Alert, Box, Button, Tooltip, Typography } from "@mui/material";
+import { internalAccessHint, useInternalAccess } from "@entities/auth";
 import { axiosBase } from "@shared/api";
 import { useStore } from "@shared/hooks";
 import { showErrorMessage, showSuccessMessage } from "@shared/lib";
@@ -30,11 +31,13 @@ export const TemplateConstructor: FC<TemplateConstructorType> = ({
     undefined
   );
   const navigate = useNavigate();
+  const internalAccess = useInternalAccess();
 
   const createRpdComplect = async () => {
+    if (!internalAccess) return;
     try {
       setCreateComplectStatus("loading");
-      const response = await axiosBase.post("create_rpd_complect", {
+      const response = await axiosBase.post("internal/create_rpd_complect", {
         data: selectedTemplateData,
       });
       setComplectId(response.data);
@@ -42,6 +45,11 @@ export const TemplateConstructor: FC<TemplateConstructorType> = ({
       showSuccessMessage("Комплект РПД создан успешно");
     } catch (error) {
       if (isAxiosError(error)) {
+        if (error.response?.status === 403) {
+          showErrorMessage(error.response.data?.error || internalAccessHint);
+          setCreateComplectStatus("pending");
+          return;
+        }
         if ((error as AxiosError).status === 422) {
           setCreateComplectStatus("warning");
           return;
@@ -102,9 +110,17 @@ export const TemplateConstructor: FC<TemplateConstructorType> = ({
                     Пожалуйста, проверьте данные комплекта РПД
                   </Typography>
                   <BackButton onClick={() => setChoise("selectData")} />
-                  <Button variant="contained" onClick={createRpdComplect}>
-                    Создать комплект
-                  </Button>
+                  <Tooltip title={internalAccess ? "" : internalAccessHint}>
+                    <span>
+                      <Button
+                        variant="contained"
+                        onClick={createRpdComplect}
+                        disabled={!internalAccess}
+                      >
+                        Создать комплект
+                      </Button>
+                    </span>
+                  </Tooltip>
                 </Box>
               )}
               {createComplectStatus === "loading" && (

@@ -4,6 +4,8 @@ services:
   client:
     image: ghcr.io/xeueyysq/rpd-client:${RPD_VERSION:?Задайте RPD_VERSION — тег vX.Y.Z}
     restart: unless-stopped
+    environment:
+      RPD_HOST_PROXY_CIDR: ${RPD_HOST_PROXY_CIDR:-127.0.0.1/32}
     ports:
       # HTTPS и домен обслуживает nginx хоста.
       - "127.0.0.1:${RPD_HTTP_PORT:-8080}:80"

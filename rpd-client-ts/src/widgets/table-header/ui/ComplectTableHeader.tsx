@@ -7,6 +7,7 @@ import { Box, Button, Tooltip } from "@mui/material";
 import { useMemo, useState } from "react";
 import { useDeleteRpdComplectsMutation } from "@entities/rpd-complect";
 import { UpdateComplectDialog } from "@features/complect-sync";
+import { internalAccessHint, useInternalAccess } from "@entities/auth";
 import { ConfirmActionDialog } from "@shared/ui";
 import { ComplectData } from "@shared/types";
 import { MRT_TableInstance } from "material-react-table";
@@ -35,6 +36,7 @@ export function ComplectTableHeader({
   const [openDeleteConfirm, setOpenDeleteConfirm] = useState<boolean>(false);
   const [openSyncDialog, setOpenSyncDialog] = useState(false);
   const deleteMutation = useDeleteRpdComplectsMutation();
+  const internalAccess = useInternalAccess();
 
   const isPageMode = id != null;
   const selectedRowsCount = table ? table.getSelectedRowModel().rows.length : 0;
@@ -47,9 +49,12 @@ export function ComplectTableHeader({
   }, [id, isPageMode, selectedRowsCount, table]);
 
   const syncDisabled =
-    !complectUuid || (!isPageMode && selectedRowsCount !== 1);
-  const syncTooltip =
-    !isPageMode && selectedRowsCount > 1
+    !internalAccess ||
+    !complectUuid ||
+    (!isPageMode && selectedRowsCount !== 1);
+  const syncTooltip = !internalAccess
+    ? internalAccessHint
+    : !isPageMode && selectedRowsCount > 1
       ? "Выберите один комплект"
       : !hasSelection
         ? "Выберите комплект"

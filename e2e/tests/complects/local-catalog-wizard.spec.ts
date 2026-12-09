@@ -33,7 +33,7 @@ for (const { level, faculty, direction, profile } of cases) {
     });
 
     const submitted: unknown[] = [];
-    await page.route(`${apiUrl}/api/create_rpd_complect`, async (route) => {
+    await page.route(`${apiUrl}/api/internal/create_rpd_complect`, async (route) => {
       if (route.request().method() !== 'POST') return route.fallback();
       submitted.push(route.request().postDataJSON());
       await route.fulfill({
@@ -62,8 +62,21 @@ for (const { level, faculty, direction, profile } of cases) {
     await selectOption(page, 'Выберите год набора', '2026');
     await page.getByRole('button', { name: 'Продолжить' }).click();
 
+    if (level === 'Магистратура') {
+      await page.route(`${apiUrl}/api/capabilities`, (route) => route.fulfill({ json: { internalAccess: false } }));
+      const external = page.waitForResponse(`${apiUrl}/api/capabilities`);
+      await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')));
+      await external;
+      await expect(page.getByRole('button', { name: 'Создать комплект' })).toBeDisabled();
+      await page.unroute(`${apiUrl}/api/capabilities`);
+      const internal = page.waitForResponse(`${apiUrl}/api/capabilities`);
+      await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')));
+      await internal;
+      await expect(page.getByRole('button', { name: 'Создать комплект' })).toBeEnabled();
+    }
+
     const createResponse = page.waitForResponse((response) =>
-      response.url() === `${apiUrl}/api/create_rpd_complect` && response.request().method() === 'POST');
+      response.url() === `${apiUrl}/api/internal/create_rpd_complect` && response.request().method() === 'POST');
     await page.getByRole('button', { name: 'Создать комплект' }).click();
     expect((await createResponse).status()).toBe(422);
     expect(submitted).toEqual([{

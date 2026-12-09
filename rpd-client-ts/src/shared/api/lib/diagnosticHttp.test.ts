@@ -81,6 +81,22 @@ it("сбой сохранения использует контекст нача
 
 it.each([
   {
+    path: "internal/create_rpd_complect",
+    normalizedRoute: "/api/internal/create_rpd_complect",
+    operation: "complect.create",
+    status: 500,
+    axiosCode: "ERR_BAD_RESPONSE",
+    errorCode: "http_error",
+  },
+  {
+    path: "internal/complects/sync/apply",
+    normalizedRoute: "/api/internal/complects/sync/apply",
+    operation: "complect.sync",
+    status: 500,
+    axiosCode: "ERR_BAD_RESPONSE",
+    errorCode: "http_error",
+  },
+  {
     path: "templates/12/workflow",
     normalizedRoute: "/api/templates/:id/workflow",
     operation: "template.workflow",
